@@ -156,7 +156,7 @@ export default function KrishiBot() {
 
   // Save users to storage
   useEffect(() => {
-    try { localStorage.setItem("kb_users", JSON.stringify(users)); } catch {}
+    try { localStorage.setItem("kb_users", JSON.stringify(users)); } catch { /* Browser storage is unavailable. */ }
   }, [users]);
 
   // Load history when user changes
@@ -195,7 +195,7 @@ export default function KrishiBot() {
     };
     const updated = [entry, ...history].slice(0, 50);
     setHistory(updated);
-    try { localStorage.setItem(`kb_hist_${user.email}`, JSON.stringify(updated)); } catch {}
+    try { localStorage.setItem(`kb_hist_${user.email}`, JSON.stringify(updated)); } catch { /* Browser storage is unavailable. */ }
   }
 
   // ── AUTH ──────────────────────────────────────────────────────
@@ -313,7 +313,7 @@ export default function KrishiBot() {
       return <div style={{ color: "#feca57" }}>⚠️ {d.disease || "This doesn't appear to be a crop/plant image. Please upload a clear photo of a leaf or plant."}</div>;
     }
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="structured-report" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {/* Header */}
         <div style={{ borderBottom: "1px solid #1e4d28", paddingBottom: 10 }}>
           <div style={{ fontSize: 18, fontFamily: "'Yatra One', cursive", color: "#a8e6a3", marginBottom: 4 }}>
@@ -335,7 +335,7 @@ export default function KrishiBot() {
         </div>
 
         {/* Info Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <div className="info-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {d.crop && <InfoBlock icon="🌾" label={t.crop} value={d.crop} />}
           {d.affectedPart && <InfoBlock icon="🍂" label="Affected Part" value={d.affectedPart} />}
           {d.cause && <InfoBlock icon="🦠" label="Cause" value={d.cause} />}
@@ -453,22 +453,22 @@ export default function KrishiBot() {
   // ── NAVBAR ──────────────────────────────────────────────────────
   function Navbar({ showActions = true }) {
     return (
-      <nav style={{ background: "linear-gradient(90deg,#050e06,#0d2b14)", borderBottom: "1px solid #1a3d1e", padding: "0 20px", height: 58, display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 200, backdropFilter: "blur(10px)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => { setView("home"); setMessages([]); }}>
+      <nav className={`app-navbar nav-${view}`} style={{ background: "linear-gradient(90deg,#050e06,#0d2b14)", borderBottom: "1px solid #1a3d1e", padding: "0 20px", height: 58, display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 200, backdropFilter: "blur(10px)" }}>
+        <div className="navbar-brand" style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => { setView("home"); setMessages([]); setSidebarOpen(false); }}>
           <span style={{ fontSize: 26, animation: "float 3s ease-in-out infinite" }}>🌿</span>
           <div>
             <div style={{ fontFamily: "'Yatra One', cursive", fontSize: 18, color: "#7dc47e", lineHeight: 1 }}>{t.appName}</div>
             <div style={{ fontSize: 9, color: "#4a7a4e", letterSpacing: 1.5, textTransform: "uppercase" }}>{t.tagline}</div>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="nav-controls" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {view !== "home" && (
-            <button onClick={() => setView("home")} style={{ padding: "8px 14px", borderRadius: 18, border: "1px solid #1a3d1e", background: "#081107", color: "#7dc47e", fontSize: 12, cursor: "pointer", transition: "all 0.2s" }}>
+            <button className="navbar-back" onClick={() => { setView("home"); setSidebarOpen(false); }} style={{ padding: "8px 14px", borderRadius: 18, border: "1px solid #1a3d1e", background: "#081107", color: "#7dc47e", fontSize: 12, cursor: "pointer", transition: "all 0.2s" }}>
               ← Back
             </button>
           )}
           {/* Lang Toggle */}
-          <div style={{ display: "flex", background: "#0a1f0d", borderRadius: 20, padding: 3, border: "1px solid #1a3d1e" }}>
+          <div className="lang-switcher" style={{ display: "flex", background: "#0a1f0d", borderRadius: 20, padding: 3, border: "1px solid #1a3d1e" }}>
             {[["en","EN"],["hi","हि"],["mr","म"]].map(([code, lbl]) => (
               <button key={code} className="lang-btn" onClick={() => setLang(code)} style={{ padding: "4px 10px", borderRadius: 16, border: "none", background: lang === code ? "#1a5e24" : "transparent", color: lang === code ? "#a8e6a3" : "#4a7a4e", cursor: "pointer", fontSize: 11, fontWeight: 700, transition: "all 0.2s" }}>{lbl}</button>
             ))}
@@ -483,10 +483,13 @@ export default function KrishiBot() {
                 </div>
               </>
             ) : (
-              <button className="nav-btn btn-glow" onClick={() => setView("auth")} style={{ padding: "7px 18px", borderRadius: 20, border: "1px solid #2d5a37", background: "linear-gradient(135deg,#1a5e24,#0d4018)", color: "#a8e6a3", cursor: "pointer", fontSize: 13, fontWeight: 600, transition: "all 0.2s" }}>
+              <button className="nav-btn btn-glow nav-sign-in" onClick={() => setView("auth")} style={{ padding: "7px 18px", borderRadius: 20, border: "1px solid #2d5a37", background: "linear-gradient(135deg,#1a5e24,#0d4018)", color: "#a8e6a3", cursor: "pointer", fontSize: 13, fontWeight: 600, transition: "all 0.2s" }}>
                 Sign In
               </button>
             )
+          )}
+          {view === "chat" && (
+            <button className="mobile-menu-toggle" type="button" aria-label="Open chat menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(open => !open)}>☰</button>
           )}
         </div>
       </nav>
@@ -499,12 +502,12 @@ export default function KrishiBot() {
       <style>{css}</style>
       <Navbar />
       {/* Hero */}
-      <section style={{ background: "radial-gradient(ellipse 100% 80% at 50% -10%, #0d3518 0%, #080f09 65%)", padding: "70px 24px 60px", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      <section className="home-hero" style={{ background: "radial-gradient(ellipse 100% 80% at 50% -10%, #0d3518 0%, #080f09 65%)", padding: "70px 24px 60px", textAlign: "center", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(circle at 20% 50%, #0d3518 0%, transparent 50%), radial-gradient(circle at 80% 20%, #071a0c 0%, transparent 50%)", pointerEvents: "none" }} />
         <div className="float-el fade-up" style={{ fontSize: 72, marginBottom: 16 }}>🌾</div>
         <h1 className="hero-title fade-up-2" style={{ fontFamily: "'Yatra One', cursive", fontSize: 46, color: "#a8e6a3", marginBottom: 16, lineHeight: 1.2 }}>{t.heroTitle}</h1>
-        <p className="fade-up-3" style={{ fontSize: 16, color: "#6aaa6e", maxWidth: 520, margin: "0 auto 32px", lineHeight: 1.8 }}>{t.heroSub}</p>
-        <div className="fade-up-3" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+        <p className="hero-copy fade-up-3" style={{ fontSize: 16, color: "#6aaa6e", maxWidth: 520, margin: "0 auto 32px", lineHeight: 1.8 }}>{t.heroSub}</p>
+        <div className="hero-actions fade-up-3" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
           <button className="btn-glow" onClick={() => { setView("chat"); if (!user) setUser({ name: "Guest", guest: true }); }} style={{ background: "linear-gradient(135deg,#2d7a35,#1a5e24)", color: "#c8f0c8", border: "none", borderRadius: 50, padding: "14px 32px", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "all 0.2s", boxShadow: "0 4px 20px #2d7a3540" }}>{t.startBtn}</button>
           {!user && <button className="nav-btn" onClick={() => setView("auth")} style={{ background: "transparent", color: "#6aaa6e", border: "1px solid #2d5a37", borderRadius: 50, padding: "14px 32px", fontSize: 15, cursor: "pointer", transition: "all 0.2s" }}>👤 Sign In / Register</button>}
         </div>
@@ -515,8 +518,8 @@ export default function KrishiBot() {
       </section>
 
       {/* How It Works */}
-      <section style={{ padding: "60px 24px", maxWidth: 880, margin: "0 auto" }}>
-        <h2 style={{ fontFamily: "'Yatra One', cursive", fontSize: 32, color: "#7dc47e", textAlign: "center", marginBottom: 40 }}>{t.howTitle}</h2>
+      <section className="home-section how-section" style={{ padding: "60px 24px", maxWidth: 880, margin: "0 auto" }}>
+        <h2 className="section-heading" style={{ fontFamily: "'Yatra One', cursive", fontSize: 32, color: "#7dc47e", textAlign: "center", marginBottom: 40 }}>{t.howTitle}</h2>
         <div className="steps-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 20 }}>
           {[
             { icon: "📸", t: t.s1t, d: t.s1d },
@@ -550,8 +553,8 @@ export default function KrishiBot() {
       </section>
 
       {/* Crops */}
-      <section style={{ background: "#050d07", padding: "60px 24px" }}>
-        <h2 style={{ fontFamily: "'Yatra One', cursive", fontSize: 32, color: "#7dc47e", textAlign: "center", marginBottom: 36 }}>{t.cropsTitle}</h2>
+      <section className="home-section crop-section" style={{ background: "#050d07", padding: "60px 24px" }}>
+        <h2 className="section-heading" style={{ fontFamily: "'Yatra One', cursive", fontSize: 32, color: "#7dc47e", textAlign: "center", marginBottom: 36 }}>{t.cropsTitle}</h2>
         <div className="crops-grid" style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 12, maxWidth: 800, margin: "0 auto" }}>
           {CROPS.map((c, i) => (
             <div key={i} className="crop-card" style={{ background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 12, padding: "14px 8px", textAlign: "center", cursor: "pointer", transition: "all 0.2s" }} onClick={() => { setView("chat"); if (!user) setUser({ name: "Guest", guest: true }); setInput(lang === "en" ? `Tell me about diseases in ${c.en}` : lang === "hi" ? `${c.hi} की बीमारियों के बारे में बताएं` : `${c.mr} च्या रोगांबद्दल सांगा`); }}>
@@ -575,8 +578,8 @@ export default function KrishiBot() {
     <div style={rootStyle}>
       <style>{css}</style>
       <Navbar showActions={false} />
-      <div style={{ minHeight: "calc(100vh - 58px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "radial-gradient(ellipse at 50% 0%, #0d3518 0%, #080f09 70%)" }}>
-        <div className="fade-up" style={{ background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 20, padding: "40px 36px", width: "100%", maxWidth: 400, boxShadow: "0 20px 60px #00000080" }}>
+      <div className="auth-page" style={{ minHeight: "calc(100vh - 58px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "radial-gradient(ellipse at 50% 0%, #0d3518 0%, #080f09 70%)" }}>
+        <div className="auth-card fade-up" style={{ background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 20, padding: "40px 36px", width: "100%", maxWidth: 400, boxShadow: "0 20px 60px #00000080" }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <div className="float-el" style={{ fontSize: 48, marginBottom: 12 }}>🌿</div>
             <h2 style={{ fontFamily: "'Yatra One', cursive", fontSize: 24, color: "#a8e6a3", marginBottom: 6 }}>{authMode === "login" ? t.loginTitle : t.signupTitle}</h2>
@@ -621,11 +624,11 @@ export default function KrishiBot() {
     <div style={rootStyle}>
       <style>{css}</style>
       <Navbar />
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "32px 20px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28 }}>
+      <div className="history-page" style={{ maxWidth: 800, margin: "0 auto", padding: "32px 20px" }}>
+        <div className="history-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28 }}>
           <h2 style={{ fontFamily: "'Yatra One', cursive", fontSize: 28, color: "#7dc47e" }}>📋 {t.historyTitle}</h2>
           {history.length > 0 && (
-            <button onClick={() => { setHistory([]); try { localStorage.removeItem(`kb_hist_${user.email}`); } catch {}; alert(t.confirmDelete); }} style={{ padding: "7px 16px", background: "#1a0505", border: "1px solid #5a1a1a", borderRadius: 20, color: "#ff6b6b", cursor: "pointer", fontSize: 12 }}>🗑️ {t.deleteHistory}</button>
+            <button onClick={() => { setHistory([]); try { localStorage.removeItem(`kb_hist_${user.email}`); } catch { /* Browser storage is unavailable. */ } alert(t.confirmDelete); }} style={{ padding: "7px 16px", background: "#1a0505", border: "1px solid #5a1a1a", borderRadius: 20, color: "#ff6b6b", cursor: "pointer", fontSize: 12 }}>🗑️ {t.deleteHistory}</button>
           )}
         </div>
         {history.length === 0 ? (
@@ -663,7 +666,7 @@ export default function KrishiBot() {
     <div style={rootStyle}>
       <style>{css}</style>
       <Navbar />
-      <div style={{ display: "flex", height: "calc(100vh - 58px)" }}>
+      <div className="chat-layout" style={{ display: "flex", height: "calc(100vh - 58px)" }}>
         {/* Sidebar (desktop) */}
         <div style={{ width: 220, background: "#050d07", borderRight: "1px solid #0d2b14", display: "flex", flexDirection: "column", padding: "16px 12px", gap: 8, flexShrink: 0 }} className="sidebar-desktop">
           <button onClick={() => { setMessages([]); }} style={{ padding: "10px 14px", background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 10, color: "#7dc47e", cursor: "pointer", fontSize: 13, fontWeight: 600, textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>➕ {t.newChat}</button>
@@ -688,10 +691,32 @@ export default function KrishiBot() {
           </div>
         </div>
 
+        {sidebarOpen && (
+          <>
+            <button className="mobile-sidebar-backdrop" type="button" aria-label="Close chat menu" onClick={() => setSidebarOpen(false)} />
+            <aside className="mobile-sidebar sidebar" aria-label="Chat menu">
+              <div className="mobile-sidebar-heading">
+                <span>Quick actions</span>
+                <button type="button" aria-label="Close chat menu" onClick={() => setSidebarOpen(false)}>×</button>
+              </div>
+              <button className="mobile-sidebar-action" onClick={() => { setMessages([]); setSidebarOpen(false); }}>New chat</button>
+              {user && !user.guest && <button className="mobile-sidebar-action" onClick={() => { setView("history"); setSidebarOpen(false); }}>{t.history}</button>}
+              {user && !user.guest && <button className="mobile-sidebar-action" onClick={handleLogout}>{t.logout}</button>}
+              <div className="mobile-sidebar-label">Quick crops</div>
+              <div className="mobile-crop-list">
+                {CROPS.slice(0, 6).map((c, i) => (
+                  <button key={i} onClick={() => { setInput(`Diagnose common diseases in ${c.en}`); setSidebarOpen(false); }}>{c.e} {c[lang]}</button>
+                ))}
+              </div>
+              {user?.guest && <button className="mobile-sidebar-link" onClick={() => { setView("auth"); setSidebarOpen(false); }}>Sign in to save history</button>}
+            </aside>
+          </>
+        )}
+
         {/* Main Chat */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        <div className="chat-main" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
           {/* Chat header */}
-          <div style={{ background: "#080f09", borderBottom: "1px solid #0d2b14", padding: "10px 16px", display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="chat-header" style={{ background: "#080f09", borderBottom: "1px solid #0d2b14", padding: "10px 16px", display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg,#2d7a35,#1a5e24)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🤖</div>
             <div>
               <div style={{ fontFamily: "'Yatra One', cursive", fontSize: 15, color: "#7dc47e" }}>{t.appName}</div>
@@ -703,7 +728,7 @@ export default function KrishiBot() {
           </div>
 
           {/* Messages */}
-          <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: 16 }}
+          <div className="chat-messages" style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: 16 }}
             onDragOver={e => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
@@ -720,7 +745,7 @@ export default function KrishiBot() {
             {messages.map(msg => (
               <div key={msg.id} className="msg-in" style={{ display: "flex", justifyContent: msg.role === "bot" ? "flex-start" : "flex-end", gap: 8, alignItems: "flex-end" }}>
                 {msg.role === "bot" && <div style={{ width: 30, height: 30, borderRadius: "50%", background: "linear-gradient(135deg,#2d7a35,#1a5e24)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0, marginBottom: 18 }}>🤖</div>}
-                <div style={{ maxWidth: "82%" }}>
+                <div className="message-content" style={{ maxWidth: "82%" }}>
                   <div style={msg.role === "bot" ? { background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: "16px 16px 16px 4px", padding: "12px 16px", fontSize: 13, lineHeight: 1.7, color: "#d4ecd4" } : { background: "linear-gradient(135deg,#1a5e24,#12471a)", borderRadius: "16px 16px 4px 16px", padding: "12px 16px", fontSize: 13, lineHeight: 1.7, color: "#e8f5e9" }}>
                     {msg.image && <img src={msg.image} alt="uploaded" style={{ width: "100%", maxWidth: 220, borderRadius: 10, marginBottom: 8, display: "block", border: "1px solid #2d5a37" }} />}
                     {msg.structured ? <StructuredReport d={msg.structured} /> : <div style={{ whiteSpace: "pre-wrap" }}>{msg.text}</div>}
@@ -748,7 +773,7 @@ export default function KrishiBot() {
 
           {/* Image Preview */}
           {imgPreview && (
-            <div style={{ padding: "8px 16px", background: "#080f09", borderTop: "1px solid #0d2b14", display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="image-preview" style={{ padding: "8px 16px", background: "#080f09", borderTop: "1px solid #0d2b14", display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ position: "relative" }}>
                 <img src={imgPreview} alt="" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 10, border: "2px solid #2d7a35" }} />
                 <button onClick={() => { setImgPreview(null); setImgB64(null); }} style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", background: "#3d0000", border: "none", color: "#ff6b6b", cursor: "pointer", fontSize: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
@@ -758,8 +783,8 @@ export default function KrishiBot() {
           )}
 
           {/* Input Row */}
-          <div style={{ background: "#050d07", borderTop: "1px solid #0d2b14", padding: "12px 16px" }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+          <div className="chat-composer" style={{ background: "#050d07", borderTop: "1px solid #0d2b14", padding: "12px 16px" }}>
+            <div className="composer-row" style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
               {/* Upload button */}
               <button className="upload-btn" onClick={() => fileRef.current.click()} title={t.uploadPhoto} style={{ width: 44, height: 44, borderRadius: 12, background: "#0a1f0d", border: "1px solid #1a3d1e", color: "#6aaa6e", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, transition: "all 0.2s" }}>
                 📷
@@ -767,14 +792,14 @@ export default function KrishiBot() {
               <input ref={fileRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handleFileInput} />
 
               {/* Text input */}
-              <textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey} placeholder={t.placeholder} rows={1} style={{ flex: 1, background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 14, padding: "11px 16px", color: "#e8f5e9", fontSize: 14, resize: "none", minHeight: 44, maxHeight: 120, fontFamily: "'Poppins', sans-serif", lineHeight: 1.5, transition: "border-color 0.2s" }} />
+              <textarea className="chat-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey} placeholder={t.placeholder} rows={1} style={{ flex: 1, background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 14, padding: "11px 16px", color: "#e8f5e9", fontSize: 14, resize: "none", minHeight: 44, maxHeight: 120, fontFamily: "'Poppins', sans-serif", lineHeight: 1.5, transition: "border-color 0.2s" }} />
 
               {/* Send button */}
               <button className="send-btn" onClick={sendMessage} disabled={loading} style={{ width: 44, height: 44, borderRadius: 12, background: "linear-gradient(135deg,#2d7a35,#1a5e24)", border: "none", color: "#c8f0c8", cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0, opacity: loading ? 0.6 : 1, transition: "all 0.2s" }}>
                 {loading ? <span style={{ width: 18, height: 18, border: "2px solid #c8f0c8", borderTopColor: "transparent", borderRadius: "50%", display: "block", animation: "spin 0.8s linear infinite" }} /> : "➤"}
               </button>
             </div>
-            <div style={{ fontSize: 10, color: "#1e3d22", textAlign: "center", marginTop: 8 }}>
+            <div className="chat-helper" style={{ fontSize: 10, color: "#1e3d22", textAlign: "center", marginTop: 8 }}>
               📸 Compare a leaf photo with local model classes · 💬 Ask common crop-care questions · Drag & drop images supported
             </div>
           </div>
