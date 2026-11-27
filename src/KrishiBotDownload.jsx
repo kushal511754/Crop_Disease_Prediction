@@ -786,10 +786,10 @@ export default function KrishiBot() {
           <div className="chat-composer" style={{ background: "#050d07", borderTop: "1px solid #0d2b14", padding: "12px 16px" }}>
             <div className="composer-row" style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
               {/* Upload button */}
-              <button className="upload-btn" onClick={() => fileRef.current.click()} title={t.uploadPhoto} style={{ width: 44, height: 44, borderRadius: 12, background: "#0a1f0d", border: "1px solid #1a3d1e", color: "#6aaa6e", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, transition: "all 0.2s" }}>
+              <button type="button" className="upload-btn" onClick={() => fileRef.current?.click()} title={t.uploadPhoto} aria-label={t.uploadPhoto} style={{ width: 44, height: 44, borderRadius: 12, background: "#0a1f0d", border: "1px solid #1a3d1e", color: "#6aaa6e", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, transition: "all 0.2s" }}>
                 📷
               </button>
-              <input ref={fileRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handleFileInput} />
+              <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileInput} />
 
               {/* Text input */}
               <textarea className="chat-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey} placeholder={t.placeholder} rows={1} style={{ flex: 1, background: "#0a1f0d", border: "1px solid #1a3d1e", borderRadius: 14, padding: "11px 16px", color: "#e8f5e9", fontSize: 14, resize: "none", minHeight: 44, maxHeight: 120, fontFamily: "'Poppins', sans-serif", lineHeight: 1.5, transition: "border-color 0.2s" }} />
