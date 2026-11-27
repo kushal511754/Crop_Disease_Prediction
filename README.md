@@ -30,7 +30,25 @@ npm run preview
 npm run lint
 ```
 
-`npm run preview` also starts the local diagnosis service. The Python service and Vite proxy are intended for local development/preview, not direct public deployment.
+`npm run preview` also starts the local diagnosis service. The Python service and Vite proxy are intended for local development/preview.
+
+## Netlify deployment
+
+The hosted site uses a Netlify Function at `/api/diagnose`. It includes an export of the bundled PlantVillage KNN training vectors and runs the same 3-neighbor, distance-weighted color-histogram matching algorithm as the local Python service. This is necessary because Netlify serves the React app separately from the local Python process.
+
+Netlify reads `netlify.toml` during deployment. It builds the frontend with `npm run build`, publishes `dist`, and deploys `netlify/functions/diagnose.mjs` at `/api/diagnose`. Push the repository to the Git branch connected to Netlify and wait for its deployment to finish before testing the hosted URL.
+
+The hosted function accepts JPEG and PNG files up to 12 MB. If `plant_village_knn_model.joblib` is retrained, regenerate the matching function data before committing:
+
+```powershell
+& .\.venv\Scripts\python.exe .\scripts\export_netlify_model.py
+```
+
+Test the function locally after installing the Node packages:
+
+```powershell
+npm run test:netlify
+```
 
 ## Local API tests
 
