@@ -163,7 +163,8 @@ class DiagnosisHandler(BaseHTTPRequestHandler):
         self.send_json(404, {"error": "Not found."})
 
     def do_POST(self) -> None:
-        if self.path != "/diagnose":
+        request_path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        if request_path != "/diagnose":
             self.send_json(404, {"error": "Not found."})
             return
 

@@ -161,7 +161,7 @@ export default function KrishiBot() {
 
   // Save users to storage
   useEffect(() => {
-    try { localStorage.setItem("kb_users", JSON.stringify(users)); } catch {}
+    try { localStorage.setItem("kb_users", JSON.stringify(users)); } catch { /* Storage can be unavailable. */ }
   }, [users]);
 
   // Load history when user changes
@@ -200,7 +200,7 @@ export default function KrishiBot() {
     };
     const updated = [entry, ...history].slice(0, 50);
     setHistory(updated);
-    try { localStorage.setItem(`kb_hist_${user.email}`, JSON.stringify(updated)); } catch {}
+    try { localStorage.setItem(`kb_hist_${user.email}`, JSON.stringify(updated)); } catch { /* Storage can be unavailable. */ }
   }
 
   // ── AUTH ──────────────────────────────────────────────────────
@@ -691,7 +691,7 @@ export default function KrishiBot() {
         <div className="history-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28 }}>
           <h2 style={{ fontFamily: "'Yatra One', cursive", fontSize: 28, color: "#7dc47e" }}>📋 {t.historyTitle}</h2>
           {history.length > 0 && (
-            <button onClick={() => { setHistory([]); try { localStorage.removeItem(`kb_hist_${user.email}`); } catch {}; alert(t.confirmDelete); }} style={{ padding: "7px 16px", background: "#1a0505", border: "1px solid #5a1a1a", borderRadius: 20, color: "#ff6b6b", cursor: "pointer", fontSize: 12 }}>🗑️ {t.deleteHistory}</button>
+            <button onClick={() => { setHistory([]); try { localStorage.removeItem(`kb_hist_${user.email}`); } catch { /* Storage can be unavailable. */ } alert(t.confirmDelete); }} style={{ padding: "7px 16px", background: "#1a0505", border: "1px solid #5a1a1a", borderRadius: 20, color: "#ff6b6b", cursor: "pointer", fontSize: 12 }}>🗑️ {t.deleteHistory}</button>
           )}
         </div>
         {history.length === 0 ? (

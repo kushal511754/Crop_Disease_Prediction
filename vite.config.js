@@ -11,6 +11,10 @@ const apiPath = "/api/diagnose";
 const maxRequestSize = 24 * 1024 * 1024;
 const startupTimeoutMs = 15000;
 
+function isDiagnosisRoute(pathname) {
+  return (pathname.replace(/\/+$/, "") || "/") === apiPath;
+}
+
 function reserveLocalPort() {
   return new Promise((resolvePort, reject) => {
     const listener = createServer();
@@ -71,7 +75,7 @@ function localDiagnosisService() {
 
   async function handleRequest(req, res, next) {
     const requestUrl = new URL(req.url || "/", "http://localhost");
-    if (requestUrl.pathname !== apiPath) {
+    if (!isDiagnosisRoute(requestUrl.pathname)) {
       next();
       return;
     }
